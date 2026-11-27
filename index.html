@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>Mega Blood Donation CAMP 2025</title>
+<title>Mega Blood Donation CAMP 2026</title>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
@@ -54,18 +54,37 @@
   #map { height:65vh; width:100%; }
 
   #panel {
-    height:auto; background:#fff; border-top:2px solid #ddd;
-    padding:12px; display:block;
+    height:auto; background:#fff; border-top:1px solid #ddd;
+    padding:15px; display:block;
   }
 
-  .title { font-weight:bold; font-size:17px; margin-bottom:6px; }
-  .meta { color:#555; margin-bottom:6px; }
-  .dist { font-weight:bold; margin-bottom:10px; }
+  .title { font-weight:700; font-size:18px; margin-bottom:7px; }
+  .meta { color:#555; margin-bottom:7px; line-height:1.45; }
+  .dist { font-weight:700; margin-bottom:10px; color:#333; }
 
   #navBtn {
-    background:#1565c0; color:white; padding:10px 12px;
-    border-radius:6px; text-decoration:none; font-weight:bold;
-    display:inline-block;
+    background:#1565c0; color:white; padding:10px 15px;
+    border-radius:8px; text-decoration:none; font-weight:bold;
+    display:inline-block; margin:3px 0 8px;
+  }
+  #navBtn:hover, .nav-btn-small:hover, #exploreBtn:hover { filter:brightness(.95); }
+
+  .nearest-card {
+    border:1px solid #f0c7c7; border-left:5px solid #c62828;
+    border-radius:10px; padding:13px; margin-bottom:12px;
+    background:linear-gradient(135deg,#fff 0%,#fff8f8 100%);
+    box-shadow:0 2px 8px rgba(0,0,0,.05);
+  }
+  .nearest-kicker { color:#c62828; font-size:11px; font-weight:800; letter-spacing:.6px; margin-bottom:6px; }
+  .map-legend { display:flex; flex-wrap:wrap; gap:12px; margin:0 0 12px; font-size:12px; color:#555; }
+  .legend-item { display:flex; align-items:center; gap:5px; }
+  .legend-dot { width:9px; height:9px; border-radius:50%; display:inline-block; }
+  .legend-red { background:#e53935; } .legend-green { background:#43a047; } .legend-blue { background:#2878c8; }
+  #listHeading { font-weight:700; font-size:15px; margin:14px 0 5px; }
+  #exploreBtn {
+    display:none; width:100%; margin-top:12px; padding:11px 13px;
+    border:1px solid #c62828; border-radius:8px; background:#fff;
+    color:#b71c1c; font-weight:700; font-size:14px; cursor:pointer;
   }
 
   .center-label {
@@ -94,16 +113,25 @@
   }
 
   .nearest-label {
-    background: #f44336;
+    background: #c62828;
     color: white;
-    border: 2px solid #c62828;
-    padding: 4px 8px;
+    border: 2px solid #8e0000;
+    padding: 5px 8px;
     font-size: 11px;
-    font-weight: bold;
-    border-radius: 3px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    font-weight: 800;
+    border-radius: 5px;
+    box-shadow: 0 2px 7px rgba(198,40,40,.35);
     white-space: nowrap;
     pointer-events: none;
+  }
+  @keyframes nearestPulse {
+    0% { stroke-width:3; stroke-opacity:1; fill-opacity:.92; }
+    50% { stroke-width:7; stroke-opacity:.48; fill-opacity:.72; }
+    100% { stroke-width:3; stroke-opacity:1; fill-opacity:.92; }
+  }
+  .nearest-pulse-marker { animation: nearestPulse 1.8s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .nearest-pulse-marker { animation:none; }
   }
 
   .nearby-label {
@@ -134,42 +162,53 @@
     margin-top: 10px;
   }
   .nearby-item {
-    padding: 8px;
-    border-bottom: 1px solid #eee;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
+    padding:11px 5px; border-bottom:1px solid #edf0f2;
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
   }
-  .nearby-left { max-width: 70%; }
-  .nearby-name { font-weight:600; }
-  .nearby-meta { font-size:13px; color:#555; }
+  .nearby-left { max-width:74%; cursor:pointer; }
+  .nearby-name { font-weight:700; line-height:1.35; }
+  .nearby-meta { font-size:12px; color:#555; line-height:1.45; margin-top:4px; }
   .nav-btn-small {
-    background:#2d6cdf;
-    color:white;
-    padding:6px 8px;
-    border-radius:6px;
-    text-decoration:none;
-    font-size:13px;
+    background:#2d6cdf; color:white; padding:8px 10px;
+    border-radius:7px; text-decoration:none; font-size:12px;
+    white-space:nowrap; font-weight:700;
+  }
+  @media (max-width:600px) {
+    #panel { padding:12px; }
+    .nearby-left { max-width:67%; }
+    .nearby-meta { font-size:11px; }
+    .nav-btn-small { padding:7px 8px; font-size:11px; }
+    .map-legend { gap:9px; font-size:11px; }
   }
 </style>
 </head>
 <body>
 
 <header>
-  Mega Blood Donation CAMP 2025<br>
+  Mega Blood Donation CAMP 2026<br>
   MVPM Alumni Across Maharashtra
-  <button id="locBtn">Live Location</button>
+  <button id="locBtn" type="button">Find Nearest Location</button>
 </header>
 
 <select id="dateSelect"></select>
 <div id="map"></div>
 
 <div id="panel">
-  <div class="title" id="cName">Select a date and enable location</div>
-  <div class="meta" id="cAddr"></div>
-  <div class="dist" id="cDist"></div>
-  <a id="navBtn" href="#" target="_blank">Navigate</a>
+  <div class="map-legend" aria-label="Map marker legend">
+    <span class="legend-item"><i class="legend-dot legend-red"></i> Nearest centre</span>
+    <span class="legend-item"><i class="legend-dot legend-green"></i> Nearby (within 10 km)</span>
+    <span class="legend-item"><i class="legend-dot legend-blue"></i> Other centres</span>
+  </div>
+  <div class="nearest-card" id="nearestCard">
+    <div class="nearest-kicker">NEAREST DONATION CENTRE</div>
+    <div class="title" id="cName">Select a date and find your location</div>
+    <div class="meta" id="cAddr"></div>
+    <div class="dist" id="cDist"></div>
+    <a id="navBtn" href="#" target="_blank" rel="noopener">Navigate</a>
+  </div>
+  <div id="listHeading">Nearby Donation Centres</div>
   <div id="nearbyList"></div>
+  <button id="exploreBtn" type="button">Explore More Locations</button>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -178,8 +217,13 @@
 let allCenters = [];
 let filteredCenters = [];
 let map, userMarker = null, nearestMarker = null;
+let liveWatchId = null;
+let activeNavigationCenter = null;
+let selectedCenterForLive = null;
 let watchID = null;
 let centerMarkers = [];
+let showAllLocations = false;
+let nearestLabelTimer = null;
 let routeLine = null;
 const NEARBY_KM = 10;
 const MAX_ZOOM = 17;
@@ -211,7 +255,7 @@ function loadDates() {
     if(Array.isArray(c.date)) c.date.forEach(d => dateSet.add(d));
     else if (c.date) dateSet.add(c.date);
   });
-  const dates = Array.from(dateSet).sort();
+  const dates = Array.from(dateSet).sort((a, b) => parseCampDate(a) - parseCampDate(b));
   const select = document.getElementById("dateSelect");
 
   const defaultOpt = document.createElement("option");
@@ -232,8 +276,20 @@ function loadDates() {
     filterCenters();
     clearRoute();
     clearNearest();
+    stopNearestLabelCycle();
     hidePanelInfo();
+    showAllLocations = false;
+    document.getElementById("exploreBtn").textContent = "Explore More Locations";
   };
+}
+
+function parseCampDate(value) {
+  const months = {Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+  const match = String(value || "").match(/^(\\d{1,2})-([A-Za-z]{3})-(\\d{2,4})$/);
+  if (!match) return new Date(8640000000000000);
+  let year = Number(match[3]);
+  if (year < 100) year += 2000;
+  return new Date(year, months[match[2]], Number(match[1]));
 }
 
 function filterCenters() {
@@ -300,30 +356,28 @@ async function reverseGeo(lat, lng){
 }
 
 document.getElementById("locBtn").onclick = function () {
-  if (watchID) {
-    navigator.geolocation.clearWatch(watchID);
-    watchID = null;
-    this.textContent = "Live Track";
-    alert("Live tracking stopped");
-    showAllLabels();
-    return;
-  }
-
-  this.textContent = "Stop Track";
-  hideAllLabels();
-
   if (!navigator.geolocation) {
-    alert("Geolocation not supported");
+    alert("Location is not supported by this browser. You can still tap the map to choose a location.");
     return;
   }
 
-  watchID = navigator.geolocation.watchPosition(async pos => {
-    const lat = pos.coords.latitude, lng = pos.coords.longitude;
+  const button = this;
+  button.disabled = true;
+  button.textContent = "Finding Location...";
+
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat = pos.coords.latitude;
+    const lng = pos.coords.longitude;
     setUserMarker(lat, lng);
     computeAndShowNearby(lat, lng);
+    button.disabled = false;
+    button.textContent = "Update My Location";
   }, err => {
-    alert("GPS Error: " + (err.message || err.code));
-  }, { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 });
+    button.disabled = false;
+    button.textContent = "Find Nearest Location";
+    alert("Unable to get your location: " + (err.message || err.code) +
+      ". You can still tap the map to choose a location.");
+  }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 12000 });
 };
 
 function setUserMarker(lat, lng) {
@@ -366,12 +420,14 @@ function computeAndShowNearby(userLat, userLng) {
 
   const nearby = filteredCenters.filter(c => c._distance_km <= NEARBY_KM)
     .sort((a,b) => a._distance_km - b._distance_km);
+  // If no centre is within 10 km, still frame the nearest centre with the user's position.
+  const zoomCenters = nearby.length ? nearby : [nearest];
 
   centerMarkers.forEach(m => { try{ map.removeLayer(m); }catch{} });
   centerMarkers = [];
 
   // Calculate spread for smart zoom
-  const allMarkers = [{ lat: userLat, lng: userLng }, ...nearby];
+  const allMarkers = [{ lat: userLat, lng: userLng }, ...zoomCenters];
   const spread = calculateSpread(allMarkers);
   
   // Determine label positions to avoid overlap
@@ -387,8 +443,9 @@ function computeAndShowNearby(userLat, userLng) {
         radius: 12,
         color: "red",
         weight: 3,
-        fillColor: "red",
-        fillOpacity: 0.9
+        fillColor: "#e53935",
+        fillOpacity: 0.92,
+        className: "nearest-pulse-marker"
       });
       labelClass = 'nearest-label';
       labelDirection = findBestLabelPosition(c, labelPositions, 1); // Priority 1
@@ -404,9 +461,10 @@ function computeAndShowNearby(userLat, userLng) {
     labelPositions.push({ lat: c.lat, lng: c.lng, direction: labelDirection });
 
     marker.bindPopup(renderPopupHtml(c, c._distance_km));
-    marker.bindTooltip(c.name, { 
-      permanent: true, 
-      direction: labelDirection, 
+    const tooltipText = (c === nearest) ? "NEAREST CENTRE" : c.name;
+    marker.bindTooltip(tooltipText, {
+      permanent: true,
+      direction: labelDirection,
       className: labelClass,
       offset: getOffsetForDirection(labelDirection)
     });
@@ -427,13 +485,34 @@ function computeAndShowNearby(userLat, userLng) {
   ) || null;
 
   // SMART ZOOM IMPLEMENTATION
-  applySmartZoom(userLat, userLng, nearby, spread);
+  applySmartZoom(userLat, userLng, zoomCenters, spread);
 
   showPanel(nearest, nearest._distance_km, nearest.address || (nearest.area + ", " + nearest.city));
-  renderNearbyList([nearest, ...nearby.filter(x => x !== nearest)]);
+  renderNearbyList(filteredCenters.slice().sort((a,b) => a._distance_km - b._distance_km));
+  startNearestLabelCycle(nearest);
 }
 
 // Calculate spread of markers (max distance between any two)
+function stopNearestLabelCycle() {
+  if (nearestLabelTimer) {
+    clearInterval(nearestLabelTimer);
+    nearestLabelTimer = null;
+  }
+}
+
+function startNearestLabelCycle(center) {
+  stopNearestLabelCycle();
+  const marker = nearestMarker;
+  if (!marker || !center) return;
+  let showName = false;
+  marker.setTooltipContent("NEAREST CENTRE");
+  nearestLabelTimer = setInterval(() => {
+    if (!map || !marker.getTooltip()) return;
+    showName = !showName;
+    marker.setTooltipContent(showName ? center.name : "NEAREST CENTRE");
+  }, 2500);
+}
+
 function calculateSpread(markers) {
   if (markers.length < 2) return 0;
   
@@ -585,11 +664,88 @@ function renderPopupHtml(center, distKm) {
   return `<div><b>${escapeHtml(center.name)}</b><br><div style="font-size:13px">${escapeHtml(address)}</div><div style="font-size:12px;color:#333;margin-top:4px">Date(s): ${escapeHtml(dates)}</div>${distText}</div>`;
 }
 
+function googleDirectionsUrl(center, lat, lng) {
+  return `https://www.google.com/maps/dir/?api=1&origin=${lat},${lng}&destination=${center.lat},${center.lng}`;
+}
+
+// Clicking Navigate starts continuous location updates immediately.
+// The browser will show its normal location-permission prompt if permission is not yet granted.
+function startLiveNavigation(center) {
+  if (!navigator.geolocation) {
+    alert("Live Location is not supported by this browser.");
+    return;
+  }
+
+  activeNavigationCenter = center;
+  selectedCenterForLive = center;
+  const mapsTab = window.open("about:blank", "_blank");
+
+  function handlePosition(pos) {
+    const lat = pos.coords.latitude;
+    const lng = pos.coords.longitude;
+
+    setUserMarker(lat, lng);
+    computeAndShowNearby(lat, lng);
+
+    if (activeNavigationCenter) {
+      const destination = activeNavigationCenter;
+      const distance = haversine(lat, lng, destination.lat, destination.lng);
+      destination._distance_km = distance;
+      drawRoute(lat, lng, destination.lat, destination.lng);
+      showPanel(destination, distance, destination.address || (destination.area + ", " + destination.city));
+      markSelectedInNearbyList(destination);
+
+      const url = googleDirectionsUrl(destination, lat, lng);
+      if (mapsTab && !mapsTab.closed) {
+        mapsTab.location.href = url;
+      } else {
+        window.location.assign(url);
+      }
+      activeNavigationCenter = null;
+    } else if (selectedCenterForLive) {
+      const destination = selectedCenterForLive;
+      drawRoute(lat, lng, destination.lat, destination.lng);
+    }
+  }
+
+  if (liveWatchId !== null) {
+    // Tracking is already active; use the latest known position for this destination.
+    if (userMarker) {
+      const pos = userMarker.getLatLng();
+      const url = googleDirectionsUrl(center, pos.lat, pos.lng);
+      if (mapsTab && !mapsTab.closed) mapsTab.location.href = url;
+      else window.location.assign(url);
+      drawRoute(pos.lat, pos.lng, center.lat, center.lng);
+      activeNavigationCenter = null;
+    }
+    return;
+  }
+
+  liveWatchId = navigator.geolocation.watchPosition(handlePosition, err => {
+    if (mapsTab && !mapsTab.closed) mapsTab.close();
+    activeNavigationCenter = null;
+    const messages = {
+      1: "Location permission was denied. Please allow location access in your browser settings and try again.",
+      2: "Your location is currently unavailable. Please try again.",
+      3: "Location request timed out. Please try again."
+    };
+    alert(messages[err.code] || ("Unable to access Live Location: " + (err.message || "Unknown error")));
+    if (liveWatchId !== null) {
+      navigator.geolocation.clearWatch(liveWatchId);
+      liveWatchId = null;
+    }
+  }, {
+    enableHighAccuracy: true,
+    maximumAge: 0,
+    timeout: 20000
+  });
+}
+
 function onCenterClick(center, markerInstance) {
   let originLatLng = null;
   if (userMarker) originLatLng = userMarker.getLatLng();
   if (!originLatLng) {
-    alert("Please enable Live Track or click on the map to set your location as the origin for directions.");
+    alert("Please find your nearest location or tap the map to set your starting point for directions.");
     if (markerInstance && markerInstance.openPopup) markerInstance.openPopup();
     return;
   }
@@ -621,6 +777,7 @@ function clearRoute() {
 }
 
 function clearNearest() {
+  stopNearestLabelCycle();
   if (nearestMarker) {
     try { map.removeLayer(nearestMarker); } catch(e){}
     nearestMarker = null;
@@ -628,11 +785,18 @@ function clearNearest() {
 }
 
 function showPanel(center, dist, addrText) {
+  selectedCenterForLive = center;
   document.getElementById("cName").textContent = center.name;
   document.getElementById("cAddr").textContent = addrText || "";
-  document.getElementById("cDist").textContent = "Distance: " + (dist ? dist.toFixed(2) : "0.00") + " km";
+  document.getElementById("cDist").textContent =
+    Number.isFinite(dist) ? "Distance: " + dist.toFixed(2) + " km" : "";
+
+  const dateText = Array.isArray(center.date) ? center.date.join(", ") : (center.date || "");
+  document.getElementById("cAddr").textContent =
+    (addrText || "") + (dateText ? " | Donation date: " + dateText : "");
 
   let navBtn = document.getElementById("navBtn");
+  navBtn.onclick = function(event) { event.preventDefault(); startLiveNavigation(center); };
   if (userMarker) {
     const u = userMarker.getLatLng();
     navBtn.href = `https://www.google.com/maps/dir/?api=1&origin=${u.lat},${u.lng}&destination=${center.lat},${center.lng}`;
@@ -645,62 +809,77 @@ function showPanel(center, dist, addrText) {
 
 function renderNearbyList(listCenters) {
   const container = document.getElementById('nearbyList');
+  const exploreBtn = document.getElementById('exploreBtn');
   container.innerHTML = "";
 
   if (!listCenters || listCenters.length === 0) {
-    container.innerHTML = "<div style='color:#666;margin-top:10px'>No nearby centers (within " + NEARBY_KM + " km).</div>";
+    container.innerHTML = "<div style='color:#666;margin-top:10px'>No centres available for the selected date.</div>";
+    exploreBtn.style.display = "none";
     return;
   }
 
-  listCenters.forEach((c, idx) => {
+  const ordered = listCenters.slice().sort((a,b) =>
+    (Number.isFinite(a._distance_km) ? a._distance_km : Infinity) -
+    (Number.isFinite(b._distance_km) ? b._distance_km : Infinity)
+  );
+  const visible = showAllLocations ? ordered : ordered.slice(0, 3);
+
+  visible.forEach((c, idx) => {
     const item = document.createElement('div');
     item.className = 'nearby-item';
-    const left = document.createElement('div'); 
+    const left = document.createElement('div');
     left.className = 'nearby-left';
-    const name = document.createElement('div'); 
+    const name = document.createElement('div');
     name.className = 'nearby-name';
-    name.textContent = (idx === 0 ? "🎯 " : "") + c.name;
-    const meta = document.createElement('div'); 
+    name.textContent = (idx === 0 && Number.isFinite(c._distance_km) ? "📍 " : "") + c.name;
+    const meta = document.createElement('div');
     meta.className = 'nearby-meta';
-    const dateText = Array.isArray(c.date) ? c.date.join(", ") : c.date;
-    meta.innerHTML = `${c.address || (c.area + ', ' + c.city)}<br><small>${dateText} • ${c._distance_km.toFixed(2)} km</small>`;
-    left.appendChild(name); 
+    const dateText = Array.isArray(c.date) ? c.date.join(", ") : (c.date || "");
+    const distanceText = Number.isFinite(c._distance_km)
+      ? " • " + c._distance_km.toFixed(2) + " km away" : "";
+    meta.textContent = (c.address || ((c.area || "") + ", " + (c.city || ""))) +
+      (dateText ? " • " + dateText : "") + distanceText;
+    left.appendChild(name);
     left.appendChild(meta);
 
     const right = document.createElement('div');
     const nav = document.createElement('a');
     nav.className = 'nav-btn-small';
     nav.textContent = 'Navigate';
-    if (userMarker) {
-      const u = userMarker.getLatLng();
-      nav.href = `https://www.google.com/maps/dir/?api=1&origin=${u.lat},${u.lng}&destination=${c.lat},${c.lng}`;
-    } else {
-      nav.href = `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`;
-    }
-    nav.target = "_blank";
-    nav.addEventListener('click', (ev) => {
-      if (userMarker) {
-        drawRoute(userMarker.getLatLng().lat, userMarker.getLatLng().lng, c.lat, c.lng);
-        showPanel(c, c._distance_km, c.address || (c.area + ', ' + c.city));
-      } else {
-        alert('Enable Live Track or click on map to set your origin for route preview.');
-      }
+    nav.href = "#";
+    nav.addEventListener("click", event => {
+      event.preventDefault();
+      startLiveNavigation(c);
     });
-
     right.appendChild(nav);
     item.appendChild(left);
     item.appendChild(right);
     container.appendChild(item);
 
-    item.querySelector('.nearby-left').addEventListener('click', () => {
+    left.addEventListener('click', () => {
       const marker = centerMarkers.find(m => {
-        const latlng = m.getLatLng ? m.getLatLng() : null;
-        return latlng && Math.abs(latlng.lat - c.lat) < 1e-6 && Math.abs(latlng.lng - c.lng) < 1e-6;
+        const ll = m.getLatLng ? m.getLatLng() : null;
+        return ll && Math.abs(ll.lat - c.lat) < 1e-6 && Math.abs(ll.lng - c.lng) < 1e-6;
       });
       if (marker && marker.fire) marker.fire('click');
     });
   });
+
+  if (ordered.length > 3) {
+    exploreBtn.style.display = "block";
+    exploreBtn.textContent = showAllLocations ? "Show Top 3 Locations" : "Explore More Locations";
+  } else {
+    exploreBtn.style.display = "none";
+  }
 }
+
+document.getElementById("exploreBtn").addEventListener("click", () => {
+  showAllLocations = !showAllLocations;
+  renderNearbyList(filteredCenters.slice().sort((a,b) =>
+    (Number.isFinite(a._distance_km) ? a._distance_km : Infinity) -
+    (Number.isFinite(b._distance_km) ? b._distance_km : Infinity)
+  ));
+});
 
 function markSelectedInNearbyList(selectedCenter) {
   const nearby = filteredCenters.filter(c => c._distance_km <= NEARBY_KM).sort((a,b)=>a._distance_km - b._distance_km);
@@ -734,7 +913,7 @@ function escapeHtml(s){
 }
 
 function hidePanelInfo() {
-  document.getElementById("cName").textContent = "Select a date and enable location";
+  document.getElementById("cName").textContent = "Select a date and find your location";
   document.getElementById("cAddr").textContent = "";
   document.getElementById("cDist").textContent = "";
   document.getElementById("nearbyList").innerHTML = "";
